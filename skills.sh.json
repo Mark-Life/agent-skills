@@ -17,8 +17,8 @@
     },
     {
       "title": "Video",
-      "description": "Video editing by conversation: tighten recordings by cutting fillers and dead air without changing what is said.",
-      "skills": ["clean-cut"]
+      "description": "Video by agents: make short films from scratch with code (story, motion, voice, sound tied to motion), lay out Remotion videos for phones, and tighten recordings by cutting fillers and dead air.",
+      "skills": ["make-video", "remotion-video", "clean-cut"]
     }
   ],
   "notGrouped": "bottom"

@@ -1,0 +1,8 @@
+{
+  "name": "make-video-scripts",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "bun-types": "^1.3.14"
+  }
+}

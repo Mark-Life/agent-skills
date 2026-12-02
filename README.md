@@ -60,6 +60,8 @@ Skills are grouped into catalog folders under `skills/<group>/`.
 
 | Skill | Description |
 | --- | --- |
+| [`make-video`](skills/video/make-video/SKILL.md) | Make a short video from scratch with code, in any aspect (16:9, 9:16, 1:1, 4:5): pick a tone with the user, write a story where every feature is a plot beat, drive picture and sound from one `timeline.json`, synthesize sound effects tied to motion, generate voice (macOS `say`, local Kokoro, or ElevenLabs), mix to -14 LUFS, render with Remotion, and prove it with `check.ts`. Ships text breakdowns of four Anomaly launch films as worked examples. |
+| [`remotion-video`](skills/video/remotion-video/SKILL.md) | Phone-first rules for Remotion videos: minimum text sizes on a 1080 px frame, the first frame as cover, stats that lead with the change, realistic data in recordings, and an ending that says what the thing is. |
 | [`clean-cut`](skills/video/clean-cut/SKILL.md) | Tighten a talking or screen-recorded video without changing what is said, in any language: cut filler sounds (um, uh, э-э-э), throat clears and dead air, keep a longer pause where the screen changes, speed up 1.1x, and render a 1080p preview before the 4K final. Builds on [`video-use`](https://github.com/browser-use/video-use). |
 
 ## Repository layout
