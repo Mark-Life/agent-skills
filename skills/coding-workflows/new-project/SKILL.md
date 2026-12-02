@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Use when starting a brand-new project or repository from scratch. Triggers on "create a new project", "spin up a new app", "scaffold a new repo", "start a new Effect project", "start a new Next.js project". Scaffolds from a personal monorepo template, Effect by default and Next.js only when asked, and runs the standard bootstrap.
+description: Use when starting a brand-new project or repository from scratch. Triggers on "create a new project" or something like that.
 version: 2.0.0
 ---
 
