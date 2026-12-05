@@ -82,7 +82,7 @@ Other models, from `GET /v1/models`: `eleven_flash_v2_5` (cheap, fast), `eleven_
 | `...-VoiceDesign-*` (1.7B) | `--instruct` describes a new voice in words. |
 | `...-Base-*` | Clone: `--ref_audio ref.wav --ref_text "exact transcript"`. Pass no `--voice`. |
 
-Output is 24 kHz mono. `tts.ts` tier 1 runs Kokoro only, so for Qwen3-TTS run the command above, convert to 48 kHz with [ffmpeg](https://ffmpeg.org) (`ffmpeg -i in.wav -ar 48000 -ac 1 vo/vo_02.wav`), and set the line's `file` in `timeline.json` by hand.
+Output is 24 kHz mono. In `tts.ts`, set the voice to `{ "tier": 1, "engine": "qwen3", "voiceId": "ryan", "instruct": "..." }` and run it with `--takes 3`. Qwen3-TTS takes vary a lot: in one film, takes of the same line added fillers ("Ah"), noise read as words, and one take ran to 23 s. `--takes` makes N takes per line, keeps only takes whose whisper transcript equals the script and that have no pause over 0.9 s, picks the one nearest the median length, and levels it to −18 LUFS. Listen to the rejects in `vo/takes/` when a line fails.
 
 ### Kokoro and tier 0 by hand
 
@@ -109,15 +109,17 @@ Use the dry line for timing checks; the effect does not move word times.
 ## How `tts.ts` uses the timeline
 
 ```bash
-bun scripts/tts.ts timeline.json --dry-run            # lines, tiers, char counts; no calls
+bun scripts/tts.ts timeline.json --dry-run            # lines, tiers, engines, char counts; no calls
 bun scripts/tts.ts timeline.json --tier 0             # whole script as scratch
+bun scripts/tts.ts timeline.json --takes 3            # tier 1: 3 takes per line, pick a clean one
 bun scripts/tts.ts timeline.json --only vo_03,vo_07   # retake two lines
 ```
 
 - Each `vo[]` line uses `voices[line.voice]`. `--tier` forces one tier for all lines.
-- `voiceId` per tier: `say` voice name (tier 0), Kokoro voice like `af_heart` (tier 1), ElevenLabs voice id (tier 2). Tier 2 defaults to `eleven_multilingual_v2`; set `"model": "eleven_v3"` for tags.
+- `voiceId` per tier: `say` voice name (tier 0), Kokoro voice like `af_heart` or Qwen3-TTS speaker like `ryan` (tier 1, by `engine`), ElevenLabs voice id (tier 2). Tier 2 defaults to `eleven_multilingual_v2`; set `"model": "eleven_v3"` for tags.
+- `--takes N` applies to tier 1 lines. Use it for every Qwen3-TTS line. Each take prints its length and `clean` or why it was rejected.
 - Writes `vo/<id>.wav` (48 kHz mono) and `vo/<id>.words.json`, then sets `file` in `timeline.json`. It rewrites the whole file with 2-space JSON.
-- Tiers 0 and 1 trim leading silence (20 ms kept), so `t` is where speech starts. Kokoro wavs start with ~0.4 s of silence.
+- Tiers 0 and 1 trim leading silence (20 ms kept), so `t` is where speech starts. Kokoro wavs start with ~0.4 s of silence. With `--takes`, the tail is trimmed too (80 ms kept).
 - Word times come from the ElevenLabs alignment on tier 2, from [whisper.cpp](https://github.com/ggml-org/whisper.cpp) on tiers 0–1.
 - Warns when a line ends after the next line starts, or after `duration`. Fix by trimming words or moving `t`.
 

@@ -83,7 +83,7 @@ Run them from the `video/` folder. `scripts/` below means this skill's `scripts/
 | Script | Does |
 |---|---|
 | `bun scripts/sfx.ts --out sfx/` | Synthesizes UI sounds (click, pop, whoosh, thump, riser, glitch, typing, ding…) with seeded variants. |
-| `bun scripts/tts.ts timeline.json [--tier 0\|1\|2]` | One wav per `vo[]` line (macOS `say`, local [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), or [ElevenLabs](https://elevenlabs.io/docs)), written to `vo/` and back into the timeline. |
+| `bun scripts/tts.ts timeline.json [--tier 0\|1\|2] [--takes N]` | One wav per `vo[]` line (macOS `say`, local [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) or [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) with `--takes N` take picking, or [ElevenLabs](https://elevenlabs.io/docs)), written to `vo/` and back into the timeline. |
 | `bun scripts/mix.ts timeline.json --out mix.wav` | Places VO, sounds and music from the timeline, ducks music, normalizes loudness. |
 | `bun scripts/analyze.ts ref.mp4 --out analysis/` | Breaks any video into contact sheets, cuts, sound onsets, loudness and transcript. Use it on a reference the user sends. |
 | `bun scripts/check.ts out/final-16x9.mp4 --timeline timeline.json` | Runs the machine checks from [self-check.md](self-check.md). |

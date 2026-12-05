@@ -13,7 +13,7 @@ The one place for installs. Other files link here. Commands are for macOS on App
 | Node.js + Remotion | [Node.js](https://nodejs.org), [Remotion](https://github.com/remotion-dev/remotion) | `npx create-video@latest --yes --blank remotion` inside `video/`, then the packages below | animation and render ([render.md](render.md)) | Required |
 | macOS `say` | built in | none | `tts.ts` tier 0 | macOS only |
 | tiny-voca | [n4ze3m/tiny-voca](https://github.com/n4ze3m/tiny-voca) | see below | scratch VO by hand | Optional |
-| mlx-audio | [Blaizzy/mlx-audio](https://github.com/Blaizzy/mlx-audio) | see below | `tts.ts` tier 1 (Kokoro), Qwen3-TTS by hand | Tier 1 |
+| mlx-audio | [Blaizzy/mlx-audio](https://github.com/Blaizzy/mlx-audio) | see below | `tts.ts` tier 1 (Kokoro, Qwen3-TTS) | Tier 1 |
 | ElevenLabs key | [elevenlabs.io](https://elevenlabs.io/docs) | see below | `tts.ts` tier 2, sound effects, music | Tier 2 |
 | qwen3_tts_rs | [badlogic/qwen3_tts_rs](https://github.com/badlogic/qwen3_tts_rs) | see below | Qwen3-TTS in Rust | Skip unless it builds |
 | Blender | [blender.org](https://www.blender.org) | `brew install --cask blender` | 3D that Remotion cannot do ([3d.md](3d.md)) | Optional |

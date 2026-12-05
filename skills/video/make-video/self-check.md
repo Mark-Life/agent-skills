@@ -18,10 +18,10 @@ It prints one row per check and exits 1 on any fail. A `warn` does not fail. Oth
 |---|---|---|
 | `duration` | Video and audio streams are equal within 1 frame and equal to `timeline.duration` | Set the [Remotion](https://github.com/remotion-dev/remotion) composition to `duration × fps` frames, then mux again. |
 | `loudness` | Integrated −14 ±1 LUFS, true peak ≤ −1.0 dBTP on the encoded file (AAC encoding can lift peaks above the −1.5 dBTP of `mix.wav`) | Fix in [mix.md](mix.md#loudness), not on the mp4. |
-| `sfx <id>` | A sound onset within ±2 frames (±67 ms at 30 fps) of `t − lead` | The file has silence at its head (trim it), the `lead` is wrong, or a louder sound masks it. A `riser` or `drone` fades in and has no onset: a miss is a `warn`, checked by ear. |
+| `sfx <id>` | A sound onset within ±2 frames (±67 ms at 30 fps) of `t − lead` | The file has silence at its head (trim it), the `lead` is wrong, or a louder sound masks it. A `riser` or `drone` fades in and has no onset, and a sound within 150 ms of another sfx merges with it: those misses are a `warn`, checked by ear. |
 | `silence <from>-<to>` | Max volume under −45 dB inside each `fx` `silence` span | A sound or tail leaks into the **Breath**: move it or end it earlier. |
 | `black <from>-<to>` (warn) | The picture is black during the silence span | Fine if the Breath is meant to show picture; otherwise cut to black in Remotion. |
-| `vo <id>` | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) on the **final mix** hears ≥ 80% of the line's words in its window (digits count as spelled words: "1" matches "one") | Music masks it (duck or lower the bed), the line is mispronounced (retake one line, [voice.md](voice.md)), or `t` moved. |
+| `vo <id>` | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) on the **final mix** hears ≥ 80% of the line's words, found by text within ±2.5 s of the line's slot, because whisper word times drift up to 2 s (digits count as spelled words: "1" matches "one"). The row shows where the line was heard and its drift | Music masks it (duck or lower the bed), the line is mispronounced (retake one line, [voice.md](voice.md)), or `t` moved. |
 
 Onsets come from `onsets.py` ([librosa](https://librosa.org)) through [uv](https://github.com/astral-sh/uv). Without uv the script falls back to an [ffmpeg](https://ffmpeg.org) level detector; the row says which one ran (`[onsets.py]` or `[ffmpeg rms]`). Report it.
 
