@@ -1,4 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   buildGraph,
   loudnormApply,
@@ -37,7 +40,7 @@ describe("buildGraph", () => {
     expect(g.graph).toContain("atrim=start=4.600:duration=9.000");
     expect(g.graph).toContain("afade=t=in:d=0.500");
     expect(g.graph).not.toContain("afade=t=out");
-    expect(g.graph).toContain("adelay=200|200");
+    expect(g.graph).toContain("adelay=200|200,asetpts=N/SR/TB,apad");
   });
   test("ducking uses sidechaincompress with spec values", () => {
     expect(g.graph).toContain("sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400");
@@ -83,5 +86,44 @@ describe("helpers", () => {
     expect(parseNormType(log)).toBe("Dynamic");
     expect(parseNormType(log.replace("Dynamic", "Linear"))).toBe("Linear");
     expect(parseNormType("no summary")).toBeNull();
+  });
+});
+
+const hasFfmpeg = Boolean(Bun.which("ffmpeg"));
+
+/** Render one bus of `p` with real ffmpeg and return [start, end] of each silent span. */
+const silences = (p: Plan, bus: "full" | "music", dir: string) => {
+  const g = buildGraph(p, bus);
+  const out = join(dir, `${bus}.wav`);
+  const r = Bun.spawnSync(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", ...g.inputs.flatMap((f) => ["-i", f]), "-filter_complex", g.graph, "-map", `[${g.out}]`, out]);
+  if (r.exitCode !== 0) throw new Error(r.stderr.toString());
+  const log = Bun.spawnSync(["ffmpeg", "-hide_banner", "-i", out, "-af", "silencedetect=n=-60dB:d=0.2", "-f", "null", "-"]).stderr.toString();
+  const starts = [...log.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const ends = [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
+  return starts.map((s, i) => [s, ends[i]]);
+};
+
+describe.skipIf(!hasFfmpeg)("music cue with offset > 0 (real ffmpeg)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mix-offset-"));
+  const tone = join(dir, "tone.wav");
+  const vo = join(dir, "vo.wav");
+  Bun.spawnSync(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=440:d=10:sample_rate=48000", "-ac", "2", tone]);
+  Bun.spawnSync(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=0.5:sample_rate=48000", vo]);
+  // offset 2 s into the file, placed at in=3 s for 2 s: silence 0-3, tone 3-5, silence 5-6.
+  const cue = { file: tone, startMs: 3000, offset: 2, length: 2, gainDb: -14, duck: false, fadeIn: 0, fadeOut: 0 };
+  const p: Plan = { duration: 6, sfx: [], vo: [], music: [cue], fx: [] };
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  for (const bus of ["music", "full"] as const)
+    test(`${bus} bus: music starts at in, not at 0`, () => {
+      const s = silences(p, bus, dir);
+      expect(s[0][0]).toBeCloseTo(0, 1);
+      expect(s[0][1]).toBeCloseTo(3, 1);
+      expect(s[1][0]).toBeCloseTo(5, 1);
+    });
+  test("ducked cue keeps its delay", () => {
+    const ducked: Plan = { ...p, vo: [{ file: vo, startMs: 5500 }], music: [{ ...cue, duck: true }] };
+    const s = silences(ducked, "music", dir);
+    expect(s[0][1]).toBeCloseTo(3, 1);
   });
 });
