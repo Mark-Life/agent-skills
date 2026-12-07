@@ -188,7 +188,9 @@ export const buildGraph = (plan: Plan, bus: Bus = "full") => {
       ];
       if (m.fadeIn > 0) f.push(`afade=t=in:d=${n3(m.fadeIn)}`);
       if (m.fadeOut > 0) f.push(`afade=t=out:st=${n3(Math.max(0, m.length - m.fadeOut))}:d=${n3(m.fadeOut)}`);
-      f.push(`volume=${n3(m.gainDb)}dB`, `adelay=${m.startMs}|${m.startMs}`, `apad=whole_dur=${n3(D)}`, `atrim=0:${n3(D)}`);
+      // After an atrim with start > 0, adelay stamps its padding with invalid pts,
+      // so the closing atrim dropped the delay. Restamp from the sample count.
+      f.push(`volume=${n3(m.gainDb)}dB`, `adelay=${m.startMs}|${m.startMs}`, "asetpts=N/SR/TB", `apad=whole_dur=${n3(D)}`, `atrim=0:${n3(D)}`);
       const raw = `m${i}`;
       parts.push(`[${k}]${f.join(",")}[${m.duck && scNames.includes(`sc${i}`) ? `${raw}r` : raw}]`);
       if (m.duck && scNames.includes(`sc${i}`))
