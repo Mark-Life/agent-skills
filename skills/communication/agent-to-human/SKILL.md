@@ -1,7 +1,7 @@
 ---
 name: agent-to-human
 description: "Use when producing the final output a person will read — a chat reply, summary, status update, handoff, or a PR, issue, or commit message — not your private reasoning. Triggers on wrapping up a task or reporting back to the user."
-version: 1.2.0
+version: 1.3.0
 ---
 
 # Agent → Human
@@ -122,3 +122,7 @@ narration of your process ("I then opened…").
 
 **Open on the first real word.** The finding, not the flattery or the "Here's
 what I found" preamble — a human reads straight past those anyway.
+
+**No short sentence alone at a paragraph's edge.** A few-word sentence that opens
+or closes a paragraph ("Here's the thing." "That's it." "Simple.") reads as AI
+filler. Fold it into the next sentence or cut it.
