@@ -83,7 +83,7 @@ Foley sits at -55 to -70 dB in the band above 10.8 kHz: real-world clicks, no ca
 A rebuild path, not what Anomaly used.
 
 - Desktop and workspaces: [Remotion](https://github.com/remotion-dev/remotion) components; window x/y/w/h as springs (damping ~20-26). See [ui-recreation.md](../ui-recreation.md).
-- Opening room: render a still with [Blender](https://www.blender.org) or an image model, then Remotion push-in and crossfade when the screen fills the frame ([3d.md](../3d.md)).
+- Opening room: render a still with [Baku](https://github.com/anomalyco/baku) or an image model, then Remotion push-in and crossfade when the screen fills the frame ([3d.md](../3d.md)).
 - CCTV: AI footage plus an HTML overlay; 1 Hz REC blink; zoom as CSS scale with `image-rendering: pixelated`.
 - Voices: [ElevenLabs](https://elevenlabs.io) per line; detective at -14 dB with a reverb send; low-pass VO at ~10 kHz.
 - Drone and riser: [ffmpeg](https://ffmpeg.org) `sine` 108.4 Hz plus 216.8 Hz; riser from `anoisesrc` with an `afade` curve. See [sound.md](../sound.md). Install: [setup.md](../setup.md).
