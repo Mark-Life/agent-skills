@@ -86,7 +86,7 @@ A rebuild path, not what Anomaly used.
 
 - UI, HUD, stamps, counters: [Remotion](https://github.com/remotion-dev/remotion) with `spring()` slams and counters from [timeline.json](../timeline.md).
 - Window avalanche: per-window spring with seeded random rotation under a `perspective` parent.
-- 3D scenes: panels as textures with [@remotion/three](https://www.remotion.dev/docs/three) and [three.js](https://github.com/mrdoob/three.js), or [Blender](https://www.blender.org) for the keyboard macro ([3d.md](../3d.md)). Keep it under 3.5 s.
+- 3D scenes: panels as textures with [@remotion/three](https://www.remotion.dev/docs/three) and [three.js](https://github.com/mrdoob/three.js), or [Baku](https://github.com/anomalyco/baku) (Blender) for the keyboard macro ([3d.md](../3d.md)). Keep it under 3.5 s.
 - Ring and streak: SVG ellipse with blur and `mix-blend-mode: screen`.
 - VO and sounds: [ElevenLabs](https://elevenlabs.io); one sound per event from the timeline, impacts leading the picture by 100-170 ms. See [sound.md](../sound.md), [mix.md](../mix.md). Install: [setup.md](../setup.md).
 

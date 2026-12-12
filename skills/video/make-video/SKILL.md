@@ -1,7 +1,7 @@
 ---
 name: make-video
 description: Make a short video from scratch with code (product launch, feature demo, announcement, reply to a post, explainer) in any aspect (16:9, 9:16 stories, 1:1, 4:5). Covers story and tone, design, motion, recreated app UI, 3D, AI footage, voice, sound effects tied to motion, music, mix, render and self-check. Use when the user asks to make, produce or animate a video, not to edit existing footage.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Make Video
@@ -93,6 +93,7 @@ Run them from the `video/` folder. `scripts/` below means this skill's `scripts/
 - Phone text sizes, cover frame, stats, ending line: [`remotion-video`](../remotion-video/SKILL.md).
 - Editing existing footage (talking head, long recording): [`video-use`](https://github.com/browser-use/video-use). Tightening a recording before it becomes an asset: [`clean-cut`](../clean-cut/SKILL.md).
 - Remotion API detail: the official [Remotion agent skills](https://www.remotion.dev/docs/ai/skills).
+- Blender scenes through Baku: its own skill at `~/.local/share/baku/current/skills/baku/SKILL.md` ([3d.md](3d.md#rung-3-baku)).
 
 ## Report to the user
 

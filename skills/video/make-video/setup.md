@@ -16,7 +16,7 @@ The one place for installs. Other files link here. Commands are for macOS on App
 | mlx-audio | [Blaizzy/mlx-audio](https://github.com/Blaizzy/mlx-audio) | see below | `tts.ts` tier 1 (Kokoro), Qwen3-TTS by hand | Tier 1 |
 | ElevenLabs key | [elevenlabs.io](https://elevenlabs.io/docs) | see below | `tts.ts` tier 2, sound effects, music | Tier 2 |
 | qwen3_tts_rs | [badlogic/qwen3_tts_rs](https://github.com/badlogic/qwen3_tts_rs) | see below | Qwen3-TTS in Rust | Skip unless it builds |
-| Blender | [blender.org](https://www.blender.org) | `brew install --cask blender` | 3D that Remotion cannot do ([3d.md](3d.md)) | Optional |
+| Baku | [anomalyco/baku](https://github.com/anomalyco/baku) | see [Baku](#baku) | 3D that Remotion cannot do ([3d.md](3d.md)) | Optional |
 | agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | `npm install -g agent-browser && agent-browser install` | recording real web UI ([ui-recreation.md](ui-recreation.md)) | Optional |
 | Playwright | [playwright.dev](https://playwright.dev) | `npx playwright install chromium` | recording web UI from a script | Optional |
 | Hex | [anomalyco/hex](https://github.com/anomalyco/hex) | DMG from the repo's Downloads table | fast text-only transcripts, `analyze.ts` `hex.json` | Optional |
@@ -100,9 +100,19 @@ cargo build --release --no-default-features --features mlx --bin tts --bin voice
 
 With Xcode 26.5 and Metal Toolchain 27B47 the build failed in the vendored MLX Metal kernels (`steel/attn/mma.h:268 ... could not bind to an lvalue`). Its README warns about this. Use Qwen3-TTS through mlx-audio instead.
 
-## Blender Python (optional)
+## Baku
 
-[`bpy`](https://pypi.org/project/bpy/) as a Python module needs Python 3.13: `uv pip install -p <py3.13> bpy`. The macOS arm64 wheel is ~254 MB. Details: [3d.md](3d.md).
+Headless Blender 5.3 for agents. Builds exist for Linux x86_64 and macOS on Apple Silicon. It installs into `~/.local/share/baku` (~1 GB) and links `~/.local/bin/ba`; no sudo, no separate Blender.
+
+```bash
+curl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh
+ba --session setup session.ping      # first call starts Blender: ~3.5 s
+ba --session setup session.shutdown
+```
+
+- Linux needs `zstd` and the X11 and GL client libraries, even headless: the installer names any that are missing (`apt install libx11-6 libxext6 libsm6 libice6 libgl1`).
+- `session.ping` prints `gpu.enabled` and `gpu.reason`. Without a GPU only Cycles on the CPU renders ([3d.md](3d.md#rung-3-baku)).
+- Baku is GPL-3.0. Your `.blend` files and renders are your own output.
 
 ## Verify
 
@@ -113,6 +123,7 @@ bun --version
 uv --version
 whisper-cli --help >/dev/null 2>&1 && echo "whisper-cli ok"
 ls ~/.cache/whisper-cpp/ggml-small.en.bin
+ba --version
 say -v Samantha -o /tmp/say.aiff "test" && echo "say ok"
 "$MLX_AUDIO_PYTHON" -c "import mlx_audio, misaki, spacy, en_core_web_sm; print('mlx-audio ok')"
 [ -n "$ELEVENLABS_API_KEY" ] || grep -q '^ELEVENLABS_API_KEY=' ~/.agents/.env.local && echo "elevenlabs key found"
