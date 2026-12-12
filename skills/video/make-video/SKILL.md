@@ -1,7 +1,7 @@
 ---
 name: make-video
 description: Make a short video from scratch with code (product launch, feature demo, announcement, reply to a post, explainer) in any aspect (16:9, 9:16 stories, 1:1, 4:5). Covers story and tone, design, motion, recreated app UI, 3D, AI footage, voice, sound effects tied to motion, music, mix, render and self-check. Use when the user asks to make, produce or animate a video, not to edit existing footage.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Make Video
