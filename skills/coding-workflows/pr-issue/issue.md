@@ -25,26 +25,26 @@ symptom is what a user cannot do today; keep `Problem` and `Proposed solution`.
 
 ---
 
-**Problem:**
+## Problem
 
 <prose, with code excerpts>
 
 <image, when the defect is in rendered output>
 
-**Reproduction:**
+## Reproduction
 
 <prose lead-in>
 
 1. <step>
 2. <step>
 
-**Expected vs actual:**
+## Expected vs actual
 
 Expected: <one sentence>
 
 Actual: <one sentence>
 
-**Proposed solution:**
+## Proposed solution
 
 <prose>
 ````
