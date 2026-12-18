@@ -3,6 +3,9 @@ import {
   checkDurations,
   checkLoudness,
   checkSfx,
+  checkVo,
+  denseNeighbours,
+  findLine,
   matchOnsets,
   normalizeWords,
   spellNumber,
@@ -76,6 +79,12 @@ describe("checkSfx", () => {
     const soft = { ...tl, events: [{ t: 2, id: "r", sfx: "riser" }, { t: 4, id: "d", sfx: "drone_2" }, { t: 6, id: "c", sfx: "click" }] };
     expect(checkSfx(soft, [], 2).map((r) => r.status)).toEqual(["warn", "warn", "fail"]);
   });
+  test("a missed event within 150 ms of another sfx warns instead of failing", () => {
+    const dense = { ...tl, events: [{ t: 2, id: "key", sfx: "key" }, { t: 2.03, id: "wake", sfx: "thunk" }, { t: 4, id: "lone", sfx: "click" }] };
+    const rows = checkSfx(dense, [2.0], 2);
+    expect(rows.map((r) => r.status)).toEqual(["pass", "warn", "fail"]);
+    expect(rows[1].detail).toContain("30 ms from key");
+  });
   test("skips when no sfx events", () => {
     expect(checkSfx({ ...tl, events: [{ t: 1 }] }, [], 2)[0].status).toBe("skip");
   });
@@ -117,5 +126,59 @@ describe("word overlap", () => {
   });
   test("is 0 for different words", () => {
     expect(wordOverlap(["a", "b"], ["c"])).toBe(0);
+  });
+});
+
+describe("denseNeighbours", () => {
+  test("flags starts within 150 ms, nearest first, inclusive edge", () => {
+    expect(denseNeighbours([1, 1.12, 1.25, 3])).toEqual([1, 0, 1, -1]);
+    expect(denseNeighbours([23.47, 23.62])).toEqual([1, 0]);
+    expect(denseNeighbours([1, 1.2])).toEqual([-1, -1]);
+  });
+});
+
+/** Whisper words for `text` starting at `t`, 0.3 s apart. */
+const said = (text: string, t: number) => text.split(" ").map((w, i) => ({ text: w, start: t + i * 0.3, end: t + i * 0.3 + 0.25 }));
+
+describe("checkVo", () => {
+  const voTl: Timeline = {
+    ...tl,
+    duration: 20,
+    voices: { n: { tier: 0 } },
+    vo: [
+      { id: "a", t: 2, voice: "n", text: "When you type, they all wake up." },
+      { id: "b", t: 5, voice: "n", text: "Every window." },
+      { id: "c", t: 9, voice: "n", text: "Nobody noticed." },
+    ],
+  };
+  const len = () => 1.5;
+  test("passes lines whose words drift up to 2 s from their slot", () => {
+    // a lands 1.8 s late, so half of it sits in b's slot; b lands 1 s early.
+    const words = [...said("When you type, they all wake up.", 3.8), ...said("Every window.", 6.1), ...said("Nobody noticed.", 9)];
+    const rows = checkVo(voTl, words, len);
+    expect(rows.map((r) => r.status)).toEqual(["pass", "pass", "pass"]);
+    expect(rows[0].detail).toContain("drift +1.80 s");
+  });
+  test("fails a line that was not said", () => {
+    const words = [...said("When you type, they all wake up.", 2), ...said("Nobody noticed.", 9)];
+    expect(checkVo(voTl, words, len).map((r) => r.status)).toEqual(["pass", "fail", "pass"]);
+  });
+  test("fails a line heard far outside its slot", () => {
+    const words = [...said("When you type, they all wake up.", 2), ...said("Every window.", 5), ...said("Nobody noticed.", 15)];
+    expect(checkVo(voTl, words, len)[2].status).toBe("fail");
+  });
+});
+
+describe("findLine", () => {
+  test("tolerates one filler and split compounds", () => {
+    const m = findLine(normalizeWords("Everyone behind it waited."), said("ah every one behind it waited", 1), 0, 5, 1);
+    expect(m.score).toBe(1);
+  });
+  test("prefers the run nearest the slot on a tie", () => {
+    const words = [...said("go now", 1), ...said("go now", 4)];
+    expect(findLine(["go", "now"], words, 0, 6, 4.2).start).toBe(4);
+  });
+  test("empty pool scores 0 for a script with words", () => {
+    expect(findLine(["go"], [], 0, 5, 1).score).toBe(0);
   });
 });

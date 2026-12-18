@@ -139,6 +139,7 @@ VO rules:
 - Text on screen carries the jokes; VO carries the structure. [tabman-vs-spaceman](references/tabman-vs-spaceman.md) uses 14 VO words in 34 s.
 - Sync the VO noun to its UI event within ~0.2 s ("workspaces" = the switcher appears).
 - Spell numbers and names the way they are spoken.
+- In a narrated film, the VO is one continuous story. Each line follows from the line before and hands off to the next scene: motive, then method, then consequence. Read the VO column alone, top to bottom: it must make sense as one told story. A caption per feature fails: a cut where each line stood alone, with no link between scenes, failed owner review.
 - **Deadpan**: the voice stays calm while the picture escalates. Put comedy in timing and in the gap between words and picture.
 
 Voice tiers, character prompts and generation are in [voice.md](voice.md).
