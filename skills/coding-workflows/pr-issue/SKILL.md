@@ -87,7 +87,7 @@ work done. Then place this skill's content:
 
    ```bash
    gh pr create --title "statusline: show commit SHA on detached HEAD" --body "$(cat <<'EOF'
-   **Problem:**
+   ## Problem
    ...
    EOF
    )"

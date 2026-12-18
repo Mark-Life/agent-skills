@@ -14,11 +14,11 @@ visual receipts, and the style rules. This file owns the rest of the body.
 ## Template
 
 ````markdown
-**Problem:**
+## Problem
 
 <prose>
 
-**Solution:**
+## Solution
 
 <prose>
 
