@@ -67,7 +67,7 @@ work done. Then place this skill's content:
 - A near home absorbs it with no new heading: in a Problem / Solution template,
   the evidence closes their Solution.
 - Content with no home gets this skill's section, after all of theirs: a
-  template with no place for risks ends with `*Risks:*`.
+  template with no place for risks ends with `## Risks`.
 
 ## Shared steps
 

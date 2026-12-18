@@ -26,7 +26,7 @@ visual receipts, and the style rules. This file owns the rest of the body.
 
 ---
 
-*Evidence:*
+## Evidence
 
 <table: metric | main | branch | Δ>
 
@@ -36,12 +36,12 @@ visual receipts, and the style rules. This file owns the rest of the body.
 
 ---
 
-*Risks:*
+## Risks
 
 <one bullet per risk, or `None`>
 ````
 
-The template is exhaustive: four sections, that emphasis.
+The template is exhaustive: four sections.
 
 ## Problem
 
