@@ -1,7 +1,7 @@
 ---
 name: pr-issue
 description: "Use when writing a pull request, issue, or ticket — title or body — or before running `gh pr create` or `gh issue create`."
-version: 3.1.2
+version: 3.1.3
 ---
 
 # PR & Issue
@@ -10,16 +10,16 @@ Write the title and body **Vim-style** — `area: summary`, then labelled sectio
 in template order.
 
 Three words carry this skill.
-**Symptom**: every body opens with the thing a human noticed.
-**Mechanism**: the next paragraph names the exact code that misbehaves.
+**Symptom**: every body opens with the thing a person noticed.
+**Plain words**: every sentence reads like you explain it out loud to a smart
+friend who has never seen the code.
 **Receipts**: any output shown was really produced, never output that would
 plausibly have been produced — and a change to rendered output shows that output.
 
 A PR is read once, in a hurry, by someone deciding whether to approve. An issue
 is read once, weeks later, by someone deciding whether to work on it — and again
-by whoever picks it up. Both readers are **cold**: switching in from other work,
-often not the author, often new to this corner of the codebase. Every sentence
-earns its place by moving that decision along.
+by whoever picks it up. Write for a **cold** reader with no technical
+background: a site owner, a designer, a reviewer from another team.
 
 ## Which artifact
 
@@ -82,27 +82,33 @@ work done. Then place this skill's content:
 4. Draft the title from the area of the largest coherent change.
 5. Follow the reference for the artifact — it owns the middle of the body.
 6. Cut every clause that would not change what the reader does. Done when the
-   body has under 400 words of prose.
+   text above `Technical details` has under 400 words of prose.
 7. Open it with a heredoc, so the markdown survives the shell:
 
    ```bash
-   gh pr create --title "statusline: show commit SHA on detached HEAD" --body "$(cat <<'EOF'
+   gh pr create --title "photos: show a soft preview while a photo loads" --body "$(cat <<'EOF'
    ## Problem
    ...
    EOF
    )"
    ```
 
-Done when all five hold, plus that artifact's own checks:
+Done when all six hold, plus that artifact's own checks:
 
 - The title is `area: summary`, lowercase after the colon, no period, under 72
   characters.
-- The body has that artifact's sections, in template order, and nothing else. No
-  `Changes`, no `Checklist`, no `Related issues` prose, no emoji, and no
-  `Generated with` footer beyond what the harness requires.
-- The body has under 400 words of prose, and no section runs past two
-  paragraphs. Tables, images, diagrams, and code blocks do not count. Going over
-  needs a reason the reader would agree with.
+- The body has that artifact's sections, in template order, then the
+  `Technical details` block, and nothing else besides a stack overview. No `Changes`, no `Checklist`, no
+  `Related issues` prose, no emoji, and no `Generated with` footer beyond what
+  the harness requires.
+- Above `Technical details`, the body has under 400 words of prose, and no
+  section runs past two paragraphs. Tables, images, and diagrams do not count.
+  `Technical details` has under 150 words, plus code excerpts. Going over needs
+  a reason the reader would agree with.
+- A reader with no technical background can say, from the text above
+  `Technical details`, what was wrong, what changes, and what they will see.
+  Each technical term there is one they act on or search for, explained in a
+  few plain words.
 - Every command, number, and result shown came from a run this session.
 - A change to rendered output is shown where the template puts it — or, where
   nothing could be published, the body never mentions media.
@@ -138,53 +144,45 @@ stranger learns nothing from it.
 
 ## Title
 
-`area` is the subsystem touched — a component, module, file stem, or feature.
-Lowercase, one word where possible.
+`area` is the part a user knows by name — a page, a feature, a command.
+Fall back to the module only when no user ever sees the change. Lowercase, one
+or two words.
 
-A **PR** summary is imperative and describes the change:
-
-```
-statusline: show commit SHA on detached HEAD
-auth: reject expired refresh tokens on rotation
-db: index orders on (artist_id, created_at)
-```
-
-An **issue** summary is indicative and describes the defect, specific enough to
-be recognised again by someone who hit it:
+The summary says what a person will see, in plain words. A **PR** summary is
+imperative or describes the new behaviour; an **issue** summary describes the
+defect, specific enough to be recognised again by someone who hit it:
 
 ```
-auth: scope-insufficient 403 collapses into connection_rejected
-statusline: branch segment is blank on detached HEAD
+photos: show a soft preview while a photo loads
+home: screen readers say each object once
+statusline: show the commit when no branch is checked out
 ```
 
-Compare the same artifacts titled badly: `Fix statusline bug` names the symptom
-without the mechanism, `Update auth.ts` names the file, `fixes #12` names
-nothing.
+> Bad: `layout: move .lang-switch nav after <Header>`
+>
+> Good: `language switch: tab to it right after the header`
+
+`Fix bug` names nothing, `Update auth.ts` names a file, and the bad title above
+names code a cold reader has never seen.
 
 ## Problem
 
 Both artifacts open with this section, and it is written the same way in each.
 
-Symptom first, mechanism second. The opening sentence says what a user or
-operator sees; only then does the paragraph descend into the code. Name the
-command, flag, function, or expression that misbehaves, and say what it does
-instead of what it should do. A reader who has never opened the code should
-understand the failure without opening the diff.
+Symptom first, cause second. The opening sentence says who hits it and what
+they see. The cause follows in everyday words: what the thing does today, and
+why that goes wrong.
 
-> The status line shows a blank name whenever the repo is on a detached HEAD.
-> `git branch --show-current` prints nothing and exits 0 in that state, so the
-> `|| echo "detached"` fallback — which only runs on a non-zero exit — never
-> fires and `$branch` stays empty.
+> Bad: `ObjectField` renders the cut-out `<img>` with a non-empty `alt` inside
+> the card link, so the accessible name concatenates title and description.
+>
+> Good: A screen reader reads the name of each object on the home page twice,
+> because the name and its long description are both part of the same link.
 
-A reader who stops after that first sentence still learned the bug. Opening
-instead at `git branch --show-current` makes them assemble the consequence
-themselves.
+A reader who stops after the first sentence still learned the bug.
 
-For a feature, the symptom is what a user cannot do today, and the mechanism is
-the gap the feature closes.
+For a feature, the symptom is what a user cannot do today.
 
-Each reference says how far its `Problem` runs past this shape: a PR's is short
-and cedes detail to the diff, an issue's carries the code excerpts.
 
 ## Style
 
@@ -198,20 +196,35 @@ own, so `pr-issue` works whether or not that skill is installed.
 semicolons and em-dashes is three sentences wearing a trenchcoat. Split it. If a
 sentence runs past about thirty words, it has more than one idea in it.
 
-**Backtick what a reader would grep for.** Identifiers, commands, paths, flags,
-literal values — but only on the mention that matters, not on every recurrence,
-and never so densely that the prose becomes a symbol table. Three backticked
-identifiers before the first verb means the sentence started in the wrong place.
+**Plain words.** Describe what happens and what a person sees: "the page
+waits", "the link shows the wrong text", "uses more mobile data". Use the word
+you would say out loud: "web address", not "URL path"; "checks", not
+"assertions". Keep a technical term only where the reader must act on it or
+search for it, backtick it once, and say in a few words what it is:
+"`SITE_URL`, the site's web address". Diagram boxes and table rows get plain
+labels too.
+
+**Technical details** close every body, in a collapsed block, for the reader
+who works in the code. It holds the exact names the plain text leaves out:
+files and `path:line` references, the cause in code terms, and each test
+command with its totals. Under 150 words, plus any code excerpt.
+
+```markdown
+<details><summary>Technical details</summary>
+
+...
+</details>
+```
 
 **Prose, with bullets earned.** Prose is the default and carries any argument.
 Bullets are permitted for three or more genuinely parallel items, one line each —
-a list of removed call sites, say. The numbered steps in an issue's
+a list of the pages that changed, say. The numbered steps in an issue's
 `Reproduction` are the one list a template asks for. A bulleted list that is
 really a changelog of the diff is a PR that wants splitting; a bulleted list that
 is really a paragraph with dashes in front of it is a paragraph.
 
-**Tables for comparisons.** Results that compare — `main` against branch, before
-against after, option against option — go in a table, with a `Δ` column for
+**Tables for comparisons.** Results that compare — before against after,
+option against option — go in a table, with a `Δ` column for
 numbers. A list of results goes in bullets. A code block holds only text whose
 exact characters are the point: a changed CLI output, an error message, a command
 to copy.
@@ -219,6 +232,6 @@ to copy.
 **Present tense, about the change.** The sentences describe behaviour, not
 authorship.
 
-**Name a thing once.** Having written `DeliveryTbd{arrangedBy:'partner'}`, write
-"the partner case" thereafter. Full ceremonial restatement of a symbol on each
+**Name a thing once.** Having written "the ENG / RUS / ARM language switch",
+write "the switch" thereafter. Full ceremonial restatement of a symbol on each
 mention is how a body doubles in length while saying nothing new.
