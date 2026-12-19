@@ -1,7 +1,8 @@
 # Pull request
 
 Read [`SKILL.md`](SKILL.md) first — it owns the title, the `Problem` section, the
-visual receipts, and the style rules. This file owns the rest of the body.
+visual receipts, the style rules, and the `Technical details` block. This file
+owns the rest of the body.
 
 ## Steps
 
@@ -28,58 +29,43 @@ visual receipts, and the style rules. This file owns the rest of the body.
 
 ## Evidence
 
-<table: metric | main | branch | Δ>
+<table: what changed | before | after | Δ>
 
 <before | after images, when rendered output changed>
-
-<tests run, with totals>
 
 ---
 
 ## Risks
 
 <one bullet per risk, or `None`>
+
+<Technical details block: changed files, the cause in code terms, tests run>
 ````
 
-The template is exhaustive: four sections.
+The template is exhaustive: four sections, then the collapsed details block.
 
 ## Problem
 
-The shape is in `SKILL.md`. A PR keeps it short — the diff is one click away, so
-the section names the failure and cedes the lines to the reviewer.
-
-The mechanism paragraph is the before: how the code works today, in plain words
-— which part does what, in what order — so a cold reader follows it without
-knowing this corner of the codebase.
+The shape is in `SKILL.md`. A PR keeps it short, often one or two sentences:
+who hits the problem, what they see, and why, in plain words. The exact code
+goes in `Technical details`.
 
 When a change fixes a main defect and two incidental ones, the main defect owns
 the first paragraph and the incidental ones share the second.
 
 ## Solution
 
-The idea, at the level of the idea, and the after: how the code works once the
-change lands, in the same plain words as the before. The diff shows the lines;
-this section shows the shape. Cover the fallbacks, the edge cases, and what
-happens when the new path fails.
+What happens now, from the point of view of the person who hit the problem.
+Cover what they see in the edge cases and when the new path fails.
 
-> Capture the branch name, and when it is empty fall back to the short commit SHA
-> from `git rev-parse --short HEAD`. If that also fails (a repo with no commits),
-> fall back to `detached`.
-
-State the decision, not the argument for it. *What* the code does and *what it
-guards against* belong here; *why the alternative was rejected* belongs in a code
-comment, a commit message, or a design doc. A clause beginning "because" that
-explains the type system, the storage format, or the author's reasoning is
-almost always such an argument.
-
-> Bad: Because `arrangedBy` is derived rather than independent data,
-> `deliveryMethodOf` treats the model as authoritative on read and falls back to
-> the persisted value only when the model is unavailable — `delivery_method` is
-> `jsonb`, so its TypeScript type is an assertion rather than a proof, and this
-> keeps a row written by an older deploy from rendering a wrong actor.
+> Bad: Enable Astro `prefetchAll` with `defaultStrategy: 'hover'`, and set
+> `data-astro-prefetch="viewport"` on coarse-pointer devices.
 >
-> Good: On read the model wins over the persisted value, so rows written by an
-> older deploy still name the right party.
+> Good: The next page starts loading before the click: when you point at a link
+> on a computer, and when a link comes onto the screen on a phone.
+
+State the decision, not the argument for it. *Why the alternative was rejected*
+belongs in a code comment, a commit message, or a design doc.
 
 An illustration closes this section when the shape of the code changed: a new
 call order, a moved responsibility, a new path for data. `SKILL.md` picks the
@@ -90,41 +76,42 @@ form. Illustrations explain; receipts prove, and live in `Evidence`.
 Receipts that the change does what `Solution` claims, and at what cost. Lead with
 the strongest one.
 
-**Numbers.** When the change moves anything measurable — latency, bundle size,
-memory, query count, build or test time — show `main` against the branch, with
-one line under the table naming the command:
+**Numbers.** When the change moves anything measurable — wait time, download
+size, memory, build time — show before (`main`) against after (the branch).
+Name each row by what a person notices, and say under the table how it was
+measured:
 
-> | Metric | main | branch | Δ |
+> | What changed | before | after | Δ |
 > | --- | --- | --- | --- |
-> | p95 `/search` latency | 840 ms | 210 ms | −75% |
-> | client bundle (gzip) | 182 kB | 186 kB | +4 kB |
+> | Click to page shown, slow phone network | 464 ms | 131 ms | −72% |
+> | Page download size | 182 kB | 186 kB | +4 kB |
 >
-> `k6 run search.js` and `next build`, same machine, 3 runs each, median shown.
+> Median of 3 runs on the same machine.
 
 A row that got worse stays in the table; `Risks` names the trade-off.
 
 **Behaviour.** A bug fix shows the failing case and one unaffected case, before
 and after:
 
-> | HEAD state | before | after |
+> | Tabs to reach the language switch | before | after |
 > | --- | --- | --- |
-> | detached (`git checkout HEAD~1`) | blank | `fd4b022` |
-> | on `main` | `main` | `main` |
+> | Home page | 31 | 5 |
+> | Project page | 6 | 6 |
 
 **Pictures.** Rendered output that changed shows here, before and after side by
 side in a two-column table. A multi-step flow shows as a video or GIF walkthrough.
 A new feature shows its after only.
 
-**Tests.** One line per suite: what ran, the totals, what the new tests cover.
-
-> `bun test`: 214 passed, 0 failed. 3 new tests cover the detached-HEAD fallback.
+**Tests** go in `Technical details`: one line per suite, with the totals and
+what the new tests cover. When tests are the only receipt, `Evidence` says in one
+plain sentence what they prove.
 
 Never claim testing that did not happen — see the guardrail in `SKILL.md`.
 
 ## Risks
 
-What a reviewer accepts by merging. Find the blast radius: walk every item, and
-write one bullet for each that applies — the risk, then what bounds it.
+What a reviewer accepts by merging. Walk every item, and write one bullet for
+each that applies: what a person might notice, then what limits it.
 
 - **Security**: crosses a trust boundary — auth, input parsing, secrets,
   permissions, SQL, shell execution, deserialization.
@@ -137,10 +124,10 @@ write one bullet for each that applies — the risk, then what bounds it.
 - **Rollout**: needs a step or an order at deploy — migration first, a new env
   var, a feature flag, a data change that cannot be undone.
 
-> - **Regression**: client bundle +4 kB gzip for the sanitizer, in exchange for
->   closing the XSS path in comments.
-> - **Merge**: renames `useCart` to `useBasket` across 31 files; open branches
->   that touch the cart need a rebase.
+> - **Regression**: pages download 4 kB more, to block harmful code pasted
+>   into comments.
+> - **Merge**: renames the cart code (`useCart` to `useBasket`) in 31 files;
+>   other open branches that touch the cart need updating first.
 
 When no item applies, a bare `None` on its own line is correct, and is the right
 answer for most PRs.

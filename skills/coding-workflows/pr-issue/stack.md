@@ -50,8 +50,8 @@ a PR is added, dropped, or re-measured.
 <!-- stack-overview -->
 # Stack: <what the whole stack does, in plain words>
 
-<One or two sentences: what changes, in how many PRs. Bottom: #N. Top: #M.
-Together: F files, +A / -D.>
+<One or two plain sentences: what changes, in how many PRs. Bottom: #N.
+Top: #M. Together: F files changed.>
 
 **Gains**
 
@@ -93,15 +93,15 @@ Together: F files, +A / -D.>
 <!-- /stack-overview -->
 ````
 
-Leave out `Risks`, `Before merge`, or `Follow-ups` when there is nothing to put
-in them. The repo's own template still governs `# This PR` — see `SKILL.md`.
+The overview follows the plain-words rules in `SKILL.md`. Leave out `Risks`,
+`Before merge`, or `Follow-ups` when there is nothing to put in them. The repo's own template still governs `# This PR` — see `SKILL.md`.
 
 ## Gains and costs
 
 This is the part a reviewer reads to decide if the stack is worth it. Write it as
 two lists, so a reader scans them in seconds.
 
-- One bullet per gain. Lead with a bold label, then the number:
+- One bullet per gain. Lead with a bold label in plain words, then the number:
   `**Build size:** 34,852 KB to 18,028 KB (-48%)`.
 - Every measured gain shows its number. "Faster" alone is not a gain; "189 to
   107 ms" is.
@@ -113,13 +113,13 @@ two lists, so a reader scans them in seconds.
 
 > **Gains**
 >
-> - **`bun run typecheck`:** 30.6 to 5.2 s on a Mac (5.9x), 51.3 to 7.1 s on Linux (7.2x).
+> - **Time to check the code for type errors:** 30.6 to 5.2 s on a Mac (5.9x), 51.3 to 7.1 s on Linux (7.2x).
 > - **Peak memory, largest project:** 1,365 to 381 MB (3.6x less).
 >
 > **Costs**
 >
-> - **Beta checker:** tsrs is pre-1.0, pinned to one version.
-> - **No Windows arm64 binary:** typecheck and the pre-commit hook fail there.
+> - **Early-stage tool:** the new checker (`tsrs`) is not yet at version 1, so it is pinned to one version.
+> - **No Windows on ARM:** the code check and the check before each commit fail on those machines.
 
 ## Evidence
 
