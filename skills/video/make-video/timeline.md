@@ -19,7 +19,8 @@
     { "id": "vo_01", "t": 0.60, "voice": "narrator", "text": "Meet Tabman.", "file": "vo/vo_01.wav" }
   ],
   "voices": {
-    "narrator": { "tier": 2, "voiceId": "JBFqnCBsd6RMkjVDRZzb", "model": "eleven_v3" }
+    "narrator": { "tier": 2, "voiceId": "JBFqnCBsd6RMkjVDRZzb", "model": "eleven_v3" },
+    "draft": { "tier": 1, "engine": "qwen3", "voiceId": "ryan", "instruct": "Calm, close-mic male narrator, slow, slightly amused" }
   },
   "music": [
     { "file": "music/bed.wav", "in": 4.6, "out": 16.3, "offset": 0, "gain": -14, "duck": true, "fadeIn": 0, "fadeOut": 0 }
@@ -41,7 +42,7 @@
 | `events[].gain` | dB applied to the sound. Default −12. |
 | `events[].pan` / `x`, `y` | `pan`: stereo position −1…1. `x`, `y`: pixel position of the event (cursor target). If only `x` is set, pan = `(x / width − 0.5) × 1.2`, clamped to ±0.6. |
 | `vo[]` | One entry per spoken line. `file` is filled by `tts.ts`; `t` is when the line starts. |
-| `voices` | Voice per character: `tier` 0 (`say`), 1 (local Kokoro), 2 (ElevenLabs), its `voiceId`, and `model` for tier 2. Engines: [voice.md](voice.md). |
+| `voices` | Voice per character: `tier` 0 (`say`), 1 (local mlx-audio), 2 (ElevenLabs), and its `voiceId`. Tier 1 `engine`: `kokoro` (default) or `qwen3`; `instruct` is the Qwen3-TTS delivery prompt. `model` overrides the mlx model (tier 1) or the ElevenLabs model (tier 2). Engines: [voice.md](voice.md). |
 | `music[]` | `in`/`out` on the output timeline, `offset` into the source file, `duck` under VO, fades in seconds. `fadeOut: 0` is a hard stop. |
 | `fx[]` | Whole-mix effects over a span: `muffle` (low-pass ~6 kHz plus `gain`), `silence` (hard mute, for **Breath**). |
 

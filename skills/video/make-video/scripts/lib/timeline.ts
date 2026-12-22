@@ -24,10 +24,17 @@ export interface VoLine {
   file?: string;
 }
 
+export const ENGINES = ["kokoro", "qwen3"] as const;
+
 export interface Voice {
   tier: 0 | 1 | 2;
   voiceId?: string;
+  /** Tier 1 engine; default kokoro. */
+  engine?: (typeof ENGINES)[number];
+  /** Tier 1: mlx model id. Tier 2: ElevenLabs model id. */
   model?: string;
+  /** Qwen3-TTS delivery prompt (`--instruct`). */
+  instruct?: string;
 }
 
 export interface MusicCue {
@@ -78,6 +85,8 @@ export const validate = (tl: Timeline) => {
     if (!v.text) errs.push(`vo[${i}] has no text`);
     if (!tl.voices?.[v.voice]) errs.push(`vo[${i}].voice "${v.voice}" missing from voices`);
   });
+  for (const [name, v] of Object.entries(tl.voices ?? {}))
+    if (v.engine !== undefined && !ENGINES.includes(v.engine)) errs.push(`voices.${name}.engine must be one of ${ENGINES.join(", ")}`);
   (tl.music ?? []).forEach((m, i) => {
     if (!(m.out > m.in)) errs.push(`music[${i}] out must be after in`);
   });

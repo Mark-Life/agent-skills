@@ -6,22 +6,34 @@
  *
  * Tiers (picked per line from timeline.voices[line.voice], or forced by --tier):
  *   0  macOS `say`. voiceId = say voice (Samantha). Free, instant, draft only.
- *   1  mlx-audio Kokoro, local. voiceId = Kokoro voice (af_heart, am_michael).
- *      Python from env MLX_AUDIO_PYTHON, else `uv run --with mlx-audio`.
+ *   1  mlx-audio, local. voice.engine picks the model:
+ *        kokoro (default)  voiceId = Kokoro voice (af_heart, am_michael).
+ *        qwen3             voiceId = Qwen3-TTS speaker (ryan, vivian), voice.instruct = delivery prompt.
+ *      voice.model overrides the mlx model id. Python from env MLX_AUDIO_PYTHON,
+ *      else `uv run --with mlx-audio`.
  *   2  ElevenLabs with-timestamps. voiceId = voice id; voice.model defaults to
  *      eleven_multilingual_v2. Key: env ELEVENLABS_API_KEY, else ~/.agents/.env.local.
  *
  * Tools and install steps: ../setup.md. Schema: ../timeline.md.
  *
  * Usage:
- *   bun tts.ts timeline.json [--tier 0|1|2] [--only vo_01,vo_03] [--dry-run]
+ *   bun tts.ts timeline.json [--tier 0|1|2] [--only vo_01,vo_03] [--takes 3] [--dry-run]
+ *
+ * --takes N (tier 1 lines only): N takes per line, each trimmed at both ends and
+ * transcribed with whisper. A take is clean when it says exactly the script and
+ * has no pause over 0.9 s. The clean take nearest the median length wins and is
+ * leveled to -18 LUFS. With no clean take, up to N more are made. Every take
+ * stays in vo/takes/<id>_t<k>.wav. Needs whisper-cli and its model.
  *
  * Env: MLX_AUDIO_PYTHON, KOKORO_MODEL (default mlx-community/Kokoro-82M-bf16),
+ *      QWEN3_MODEL (default mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-6bit),
  *      WHISPER_MODEL (default ~/.cache/whisper-cpp/ggml-small.en.bin; tier 0/1 word timings).
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, platform, tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
+import { parseEbur128, parseSilence } from "./lib/media.ts";
+import { COMPRESS, innerGap, judgeTake, levelChain, mlxArgs, pickTake, TAKE_LUFS, TRIM_ENDS } from "./lib/takes.ts";
 import { loadTimeline, type Voice, type VoLine } from "./lib/timeline.ts";
 
 export interface Word {
@@ -123,7 +135,7 @@ export const overruns = (lines: VoLine[], durations: Record<string, number>, fil
 };
 
 export const parseArgs = (argv: string[]) => {
-  const flags = { tier: undefined as 0 | 1 | 2 | undefined, only: undefined as string[] | undefined, dryRun: false };
+  const flags = { tier: undefined as 0 | 1 | 2 | undefined, only: undefined as string[] | undefined, takes: undefined as number | undefined, dryRun: false };
   const pos: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -131,12 +143,16 @@ export const parseArgs = (argv: string[]) => {
       const n = Number(argv[++i]);
       if (n !== 0 && n !== 1 && n !== 2) throw new Error("--tier must be 0, 1 or 2");
       flags.tier = n;
+    } else if (a === "--takes") {
+      const n = Number(argv[++i]);
+      if (!Number.isInteger(n) || n < 1) throw new Error("--takes must be a whole number of 1 or more");
+      flags.takes = n;
     } else if (a === "--only") flags.only = (argv[++i] ?? "").split(",").filter(Boolean);
     else if (a === "--dry-run") flags.dryRun = true;
     else if (a.startsWith("--")) throw new Error(`unknown flag ${a}`);
     else pos.push(a);
   }
-  if (pos.length !== 1) throw new Error("usage: bun tts.ts timeline.json [--tier 0|1|2] [--only a,b] [--dry-run]");
+  if (pos.length !== 1) throw new Error("usage: bun tts.ts timeline.json [--tier 0|1|2] [--only a,b] [--takes N] [--dry-run]");
   return { path: pos[0], ...flags };
 };
 
@@ -154,6 +170,13 @@ const run = async (cmd: string[], what: string, setup = "../setup.md") => {
   return out;
 };
 
+/** Like `run`, and returns stderr too: ffmpeg filters log there. */
+const runAll = async (cmd: string[]) => {
+  const proc = Bun.spawn(cmd, { stdout: "pipe", stderr: "pipe" });
+  const [out, err] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited]);
+  return { out, err };
+};
+
 /** Leading silence is trimmed (20 ms kept) so the line's `t` is where speech starts. */
 export const TRIM_HEAD = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02";
 
@@ -166,9 +189,12 @@ const toWav = (src: string, dest: string, trimHead = false) =>
 const duration = async (file: string) =>
   Number((await run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], "duration probe")).trim());
 
+const whisperModel = () => process.env.WHISPER_MODEL ?? join(homedir(), ".cache/whisper-cpp/ggml-small.en.bin");
+const hasWhisper = () => existsSync(whisperModel()) && Boolean(Bun.which("whisper-cli"));
+
 const whisperWords = async (wav: string, tmp: string) => {
-  const model = process.env.WHISPER_MODEL ?? join(homedir(), ".cache/whisper-cpp/ggml-small.en.bin");
-  if (!existsSync(model) || !Bun.which("whisper-cli")) return null;
+  const model = whisperModel();
+  if (!hasWhisper()) return null;
   const a16 = join(tmp, "a16.wav");
   await run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ar", "16000", "-ac", "1", a16], "whisper input");
   const base = join(tmp, "w");
@@ -184,26 +210,67 @@ const say = async (line: VoLine, voice: Voice, tmp: string, out: string) => {
   return whisperWords(out, tmp);
 };
 
-const kokoro = async (line: VoLine, voice: Voice, tmp: string, out: string) => {
+const mlxCmd = (args: string[]) => {
   const py = process.env.MLX_AUDIO_PYTHON;
-  const gen = [
-    "-m", "mlx_audio.tts.generate",
-    "--model", process.env.KOKORO_MODEL ?? "mlx-community/Kokoro-82M-bf16",
-    "--text", line.text,
-    "--voice", voice.voiceId ?? "af_heart",
-    "--lang_code", (voice.voiceId ?? "af_heart")[0],
-    "--output_path", tmp,
-    "--file_prefix", "k",
-    "--audio_format", "wav",
-  ];
-  const cmd = py
-    ? [py, ...gen]
-    : ["uv", "run", "--with", "mlx-audio", "--with", "misaki[en]", "--with", "spacy", "--with", "num2words", "python", ...gen];
-  await run(cmd, "tier 1 (mlx-audio Kokoro)");
-  const made = readdirSync(tmp).filter((f) => f.startsWith("k_") && f.endsWith(".wav")).sort();
-  if (!made.length) throw new Error("mlx-audio wrote no wav. See ../setup.md (Kokoro needs misaki[en], spacy, num2words, en_core_web_sm)");
-  await toWav(join(tmp, made[0]), out, true);
+  return py ? [py, ...args] : ["uv", "run", "--with", "mlx-audio", "--with", "misaki[en]", "--with", "spacy", "--with", "num2words", "python", ...args];
+};
+
+/** One raw mlx-audio take in `dir`; returns its path. */
+const mlxTake = async (line: VoLine, voice: Voice, dir: string, prefix: string) => {
+  const engine = voice.engine ?? "kokoro";
+  await run(mlxCmd(mlxArgs(line.text, voice, dir, prefix)), `tier 1 (mlx-audio ${engine})`);
+  const made = readdirSync(dir).filter((f) => f.startsWith(`${prefix}_`) && f.endsWith(".wav")).sort();
+  if (!made.length) throw new Error(`mlx-audio wrote no wav for ${engine}. See ../setup.md (Kokoro needs misaki[en], spacy, num2words, en_core_web_sm)`);
+  return join(dir, made[0]);
+};
+
+const mlx = async (line: VoLine, voice: Voice, tmp: string, out: string) => {
+  await toWav(await mlxTake(line, voice, tmp, "k"), out, true);
   return whisperWords(out, tmp);
+};
+
+const lufs = async (wav: string) =>
+  parseEbur128((await runAll(["ffmpeg", "-hide_banner", "-nostats", "-i", wav, "-af", "ebur128=peak=true", "-f", "null", "-"])).err).integrated ?? -70;
+
+/** Compress, then gain to TAKE_LUFS under a -6 dBFS limiter; a line the limiter holds back gets a -3 dBFS ceiling. */
+const level = async (src: string, dest: string, tmp: string) => {
+  const comp = join(tmp, "comp.wav");
+  await run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", COMPRESS, "-c:a", "pcm_s16le", comp], "leveling");
+  const gain = TAKE_LUFS - (await lufs(comp));
+  const pass = async (g: number, limit: number) => {
+    await run(["ffmpeg", "-y", "-loglevel", "error", "-i", comp, "-af", levelChain(g, limit), "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", dest], "leveling");
+    return lufs(dest);
+  };
+  const got = await pass(gain, 0.5);
+  return got < TAKE_LUFS - 0.5 ? pass(gain + (TAKE_LUFS - got), 0.708) : got;
+};
+
+/** Generate, trim, transcribe and measure take `k`, kept as vo/takes/<id>_t<k>.wav. */
+const makeTake = async (line: VoLine, voice: Voice, k: number, tmp: string, takesDir: string) => {
+  const raw = await mlxTake(line, voice, tmp, `t${k}`);
+  const file = join(takesDir, `${line.id}_t${k}.wav`);
+  await run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", TRIM_ENDS, "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", file], "take trim");
+  const words = (await whisperWords(file, tmp)) ?? [];
+  const seconds = await duration(file);
+  const sil = (await runAll(["ffmpeg", "-hide_banner", "-nostats", "-i", file, "-af", "silencedetect=n=-40dB:d=0.1", "-f", "null", "-"])).err;
+  return { k, file, words, heard: words.map((w) => w.word).join(" "), seconds, gap: innerGap(parseSilence(sil, seconds), seconds) };
+};
+
+/** `n` takes (up to `2n` when none is clean), pick one, level it into `out`. */
+const takes = async (line: VoLine, voice: Voice, n: number, tmp: string, out: string, takesDir: string) => {
+  const made: Awaited<ReturnType<typeof makeTake>>[] = [];
+  for (let k = 1; k <= 2 * n; k++) {
+    const t = await makeTake(line, voice, k, tmp, takesDir);
+    made.push(t);
+    console.log(`  ${line.id} t${k}  ${t.seconds.toFixed(2)} s  ${judgeTake(line.text, t) ?? "clean"}`);
+    const pick = k >= n ? pickTake(made.filter((x) => !judgeTake(line.text, x))) : null;
+    if (pick) {
+      const got = await level(pick.file, out, tmp);
+      console.log(`  ${line.id} picked t${pick.k}, leveled to ${got.toFixed(1)} LUFS`);
+      return pick.words;
+    }
+  }
+  throw new Error(`${line.id}: no clean take in ${2 * n} tries (takes in vo/takes/). Reword the line or change the voice's instruct.`);
 };
 
 export const elevenKey = () => {
@@ -249,13 +316,19 @@ export const main = async (argv: string[]) => {
   if (args.dryRun) {
     for (const l of chosen) {
       const v = tl.voices![l.voice];
-      console.log(`${l.id}  t=${l.t}  tier ${tierOf(l)}  voice ${v.voiceId ?? "-"}  ${l.text.length} chars  -> vo/${l.id}.wav`);
+      const engine = tierOf(l) === 1 ? ` ${v.engine ?? "kokoro"}` : "";
+      console.log(`${l.id}  t=${l.t}  tier ${tierOf(l)}${engine}  voice ${v.voiceId ?? "-"}  ${l.text.length} chars  -> vo/${l.id}.wav`);
     }
     console.log(`dry run: ${chosen.length} lines, ${chosen.reduce((n, l) => n + l.text.length, 0)} chars, nothing generated`);
     return;
   }
 
   mkdirSync(join(root, "vo"), { recursive: true });
+  const takesDir = join(root, "vo", "takes");
+  if (args.takes) {
+    if (!hasWhisper()) throw new Error(`--takes needs whisper-cli and ${whisperModel()} to check each take. Install: ../setup.md`);
+    mkdirSync(takesDir, { recursive: true });
+  }
   const durations: Record<string, number> = {};
   // Existing files count toward overrun checks for lines skipped by --only.
   for (const l of lines) {
@@ -271,7 +344,13 @@ export const main = async (argv: string[]) => {
     const tmp = mkdtempSync(join(tmpdir(), "tts-"));
     try {
       const words =
-        voice.tier === 0 ? await say(l, voice, tmp, out) : voice.tier === 1 ? await kokoro(l, voice, tmp, out) : await eleven(lines, idx, voice, tmp, out);
+        voice.tier === 0
+          ? await say(l, voice, tmp, out)
+          : voice.tier === 1
+            ? args.takes
+              ? await takes(l, voice, args.takes, tmp, out, takesDir)
+              : await mlx(l, voice, tmp, out)
+            : await eleven(lines, idx, voice, tmp, out);
       if (words) writeFileSync(join(root, "vo", `${l.id}.words.json`), JSON.stringify(words, null, 2) + "\n");
       l.file = rel;
       durations[l.id] = await duration(out);
