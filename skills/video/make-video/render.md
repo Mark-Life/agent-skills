@@ -10,6 +10,7 @@ Picture and sound are built apart and joined at the end. [Remotion](https://gith
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | Remotion's license does not fit, or the motion is [GSAP](https://gsap.com)-heavy. HTML + CSS + seekable animations, rendered by headless Chrome + ffmpeg. | Apache 2.0, no render fees. Young project: render one test scene before you commit to it. |
 | [Motion Canvas](https://github.com/motion-canvas/motion-canvas) | Diagram and vector explainers with voice-over sync. | MIT. No built-in audio export: the mux step below covers that. |
 | [Revideo](https://github.com/redotvideo/revideo) | A pure-code pipeline that calls `renderVideo()` headless. Motion Canvas fork. | MIT. Set `DISABLE_TELEMETRY=true`. |
+| [Bloodshot](https://github.com/anomalyco/bloodshot) | The whole film is 3D or kinetic type on an Apple Silicon Mac, with no recreated app UI. Otherwise render single shots with it and place them in Remotion ([3d.md](3d.md#rung-3-bloodshot)). | MIT. Version 0.1.x, API breaks between versions. |
 
 API detail for Remotion lives in the official [Remotion agent skills](https://www.remotion.dev/docs/ai/skills). Install them and every tool for this skill from [setup.md](setup.md).
 
