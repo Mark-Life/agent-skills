@@ -17,6 +17,7 @@ The one place for installs. Other files link here. Commands are for macOS on App
 | ElevenLabs key | [elevenlabs.io](https://elevenlabs.io/docs) | see below | `tts.ts` tier 2, sound effects, music | Tier 2 |
 | qwen3_tts_rs | [badlogic/qwen3_tts_rs](https://github.com/badlogic/qwen3_tts_rs) | see below | Qwen3-TTS in Rust | Skip unless it builds |
 | Baku | [anomalyco/baku](https://github.com/anomalyco/baku) | see [Baku](#baku) | 3D that Remotion cannot do ([3d.md](3d.md)) | Optional |
+| Bloodshot | [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot) | see [Bloodshot](#bloodshot) | path-traced 3D and liquid shots on a Mac ([3d.md](3d.md#rung-3-bloodshot)) | Optional |
 | agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | `npm install -g agent-browser && agent-browser install` | recording real web UI ([ui-recreation.md](ui-recreation.md)) | Optional |
 | Playwright | [playwright.dev](https://playwright.dev) | `npx playwright install chromium` | recording web UI from a script | Optional |
 | Hex | [anomalyco/hex](https://github.com/anomalyco/hex) | DMG from the repo's Downloads table | fast text-only transcripts, `analyze.ts` `hex.json` | Optional |
@@ -114,6 +115,22 @@ ba --session setup session.shutdown
 - `session.ping` prints `gpu.enabled` and `gpu.reason`. Without a GPU only Cycles on the CPU renders ([3d.md](3d.md#rung-3-baku)).
 - Baku is GPL-3.0. Your `.blend` files and renders are your own output.
 
+## Bloodshot
+
+Films build only inside a source checkout. The standalone CLI (`brew install anomalyco/tap/bloodshot`, or its install script) is a viewer and updater: skip it. Needs macOS 15+ on Apple Silicon with the Xcode Command Line Tools, and ~1 GB free.
+
+```bash
+B=~/.cache/make-video/bloodshot
+git clone --depth 1 https://github.com/anomalyco/bloodshot "$B" && cd "$B"
+./scripts/bloodshot setup                 # pinned Blood compiler into .toolchain/
+./scripts/bloodshot verify copper_relay   # expect: CLEAN (150 frames, 0 findings)
+```
+
+- `setup` also puts the Open Image Denoise library in `~/.local/opt`; `--no-oidn` skips it.
+- No backward compatibility before 1.0: keep one checkout per film, and write its commit (`git -C "$B" rev-parse HEAD`) in `script.md`. Pull only between films.
+- Linux x86_64 needs FFmpeg 8.0+, Clang, `glslc` and wgpu-native ([its setup guide](https://github.com/anomalyco/bloodshot/blob/dev/docs/setup.md)). Debian 13 ships FFmpeg 7.1, so use Baku there.
+- Bloodshot is MIT. Its bundled fonts are SIL OFL.
+
 ## Verify
 
 ```bash
@@ -124,6 +141,7 @@ uv --version
 whisper-cli --help >/dev/null 2>&1 && echo "whisper-cli ok"
 ls ~/.cache/whisper-cpp/ggml-small.en.bin
 ba --version
+~/.cache/make-video/bloodshot/scripts/bloodshot list --names
 say -v Samantha -o /tmp/say.aiff "test" && echo "say ok"
 "$MLX_AUDIO_PYTHON" -c "import mlx_audio, misaki, spacy, en_core_web_sm; print('mlx-audio ok')"
 [ -n "$ELEVENLABS_API_KEY" ] || grep -q '^ELEVENLABS_API_KEY=' ~/.agents/.env.local && echo "elevenlabs key found"
