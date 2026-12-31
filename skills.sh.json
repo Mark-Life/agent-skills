@@ -7,8 +7,8 @@
     },
     {
       "title": "Coding Workflows",
-      "description": "Coding workflow patterns: product taste for what to build, scaffolding new projects, instrumenting services so production is answerable, writing pull requests and issues.",
-      "skills": ["product", "new-project", "observability", "full-cycle", "pr-issue", "media-cdn", "browser"]
+      "description": "Coding workflow patterns: product taste for what to build, scaffolding new projects, taking an idea to a finished project, instrumenting services so production is answerable, writing pull requests and issues.",
+      "skills": ["product", "new-project", "observability", "full-cycle", "full-project", "pr-issue", "media-cdn", "browser"]
     },
     {
       "title": "Communication",
