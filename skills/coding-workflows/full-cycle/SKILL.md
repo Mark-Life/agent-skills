@@ -1,7 +1,7 @@
 ---
 name: full-cycle
 description: "Use when the user brings an idea, a goal, or a discussion and wants it carried all the way to a reviewed, ready PR — e.g.'implement this idea full cycle'. Also runs solo, with no asks, when the human says so."
-version: 1.1.0
+version: 1.1.1
 ---
 
 # Full cycle
@@ -116,8 +116,8 @@ A review is a loop, not an agent.
   videos agreed at the options stage. Behaviour drifted from the picture means
   fix the code or redraw the picture, and tell the human which.
 
-Do maximum 4 cycles of review, unless told otherwise.
-Ship PR after 4 cyclces even if not fully dry.
+Do maximum 2 cycles of review, unless told otherwise.
+Ship PR after 2 cycles even if not fully dry.
 
 ## Done when
 
@@ -125,7 +125,8 @@ Ship PR after 4 cyclces even if not fully dry.
   pick, is recorded.
 - The PR shows measured before/after numbers with spread, and names what was not
   run.
-- Two review rounds in a row came back dry, and the picture check passed.
+- Two review rounds in a row came back dry (or the cycle cap was hit), and the
+  picture check passed.
 - Every gate, test suite and build the repo defines passes on the final tree.
 - A reader with no context understands the change from the PR's first paragraph
   and its visuals.
