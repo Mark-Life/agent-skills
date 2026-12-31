@@ -1,7 +1,7 @@
 ---
 name: human-to-agent
-description: "Use when writing or editing instructions a model will later execute — anything future context windows load as guidance. Triggers on 'edit this skill', 'update CLAUDE.md / AGENTS.md', 'write agent rules', 'improve this prompt'."
-version: 1.0.0
+description: "Use when writing or editing instructions for a model: prompts, skills, agent rules, briefs for other agents."
+version: 1.1.0
 ---
 
 # Human → Agent
@@ -36,6 +36,30 @@ buys nothing. Test each sentence in isolation — does it change behaviour versu
 the default? "Be thorough", when the model is already thorough-ish, is a no-op;
 the fix is a stronger word (_relentless_), not more words. When a sentence fails,
 delete the whole sentence rather than trim it.
+
+## Token discipline
+
+Agents over-explain to other agents. The reader is as capable as you: one plain
+sentence usually carries what you drafted as a paragraph. Write the draft, cut it
+in half, and restore only what a fresh agent then gets wrong.
+
+Spend by how often the text loads:
+
+- **Skill description**: in every session, used or not. One sentence, about 20
+  words: what the skill achieves, plus what separates it from its nearest
+  neighbour. The model infers trigger phrases; the body holds the steps.
+- **`CLAUDE.md` / `AGENTS.md`**: in every session of that project. Only rules
+  that most tasks there need.
+- **Skill body, agent brief**: once per use. The goal, the facts the reader
+  lacks, and how done is checked.
+- **Linked file**: only when opened. Rare detail goes here.
+
+> Bad: "Use when the user brings an idea for a whole project (a package, an app,
+> a business…) and wants it taken from idea to finished: 'build this project',
+> 'take this idea all the way'. Covers research, name, goals, the build…"
+>
+> Good: "Take the user's idea for a whole project from research to finished
+> result. For one PR use `full-cycle`."
 
 ## One source of truth
 
