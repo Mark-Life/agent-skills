@@ -1,6 +1,6 @@
 ---
 name: full-project
-description: "Use when the user brings an idea for a whole project (a package, an app, a business, or something with no code) and wants it taken from idea to finished: 'build this project', 'take this idea all the way'. Covers research, name, goals, the build and the launch. For one change that ends in a PR use `full-cycle`; to only scaffold a repo use `new-project`."
+description: "Take the user's idea for a whole project, software or not, from research to finished result. For one PR use `full-cycle`."
 version: 1.0.0
 ---
 
@@ -77,7 +77,7 @@ can: CI runners, emulators, a cloud host. When nothing can, prepare everything
 under written assumptions and add simple tester steps to **needs a person**.
 
 When you need the human's review, finish everything else first, then send a link
-to a video of it working (`share` or `media-cdn`).
+to a video of it working.
 
 Stop when every goal is Done and another round adds little, only **needs a
 person** is left, or the human says so.
